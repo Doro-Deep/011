@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.school.mapper.ClassInfoMapper">
+
+    <resultMap id="BaseResultMap" type="com.school.entity.ClassInfo">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="class_name" jdbcType="VARCHAR" property="className"/>
+        <result column="class_code" jdbcType="VARCHAR" property="classCode"/>
+        <result column="grade" jdbcType="VARCHAR" property="grade"/>
+        <result column="major" jdbcType="VARCHAR" property="major"/>
+        <result column="student_count" jdbcType="INTEGER" property="studentCount"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, class_name, class_code, grade, major, student_count, create_time, update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM class_info
+        WHERE id = #{id,jdbcType=INTEGER}
+    </select>
+
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM class_info
+        ORDER BY id ASC
+    </select>
+
+    <select id="selectByClassCode" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM class_info
+        WHERE class_code = #{classCode,jdbcType=VARCHAR}
+    </select>
+
+    <select id="selectByGrade" parameterType="java.lang.String" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM class_info
+        WHERE grade = #{grade,jdbcType=VARCHAR}
+        ORDER BY id ASC
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM class_info
+    </select>
+
+    <update id="updateStudentCount">
+        UPDATE class_info SET student_count = #{studentCount,jdbcType=INTEGER}, update_time = NOW()
+        WHERE id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        DELETE FROM class_info WHERE id = #{id,jdbcType=INTEGER}
+    </delete>
+
+    <insert id="insert" parameterType="com.school.entity.ClassInfo" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO class_info (class_name, class_code, grade, major, student_count)
+        VALUES (#{className,jdbcType=VARCHAR}, #{classCode,jdbcType=VARCHAR}, 
+                #{grade,jdbcType=VARCHAR}, #{major,jdbcType=VARCHAR}, #{studentCount,jdbcType=INTEGER})
+    </insert>
+
+    <insert id="insertSelective" parameterType="com.school.entity.ClassInfo" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO class_info
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="className != null">
+                class_name,
+            </if>
+            <if test="classCode != null">
+                class_code,
+            </if>
+            <if test="grade != null">
+                grade,
+            </if>
+            <if test="major != null">
+                major,
+            </if>
+            <if test="studentCount != null">
+                student_count,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="className != null">
+                #{className,jdbcType=VARCHAR},
+            </if>
+            <if test="classCode != null">
+                #{classCode,jdbcType=VARCHAR},
+            </if>
+            <if test="grade != null">
+                #{grade,jdbcType=VARCHAR},
+            </if>
+            <if test="major != null">
+                #{major,jdbcType=VARCHAR},
+            </if>
+            <if test="studentCount != null">
+                #{studentCount,jdbcType=INTEGER},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.school.entity.ClassInfo">
+        UPDATE class_info
+        <set>
+            <if test="className != null">
+                class_name = #{className,jdbcType=VARCHAR},
+            </if>
+            <if test="classCode != null">
+                class_code = #{classCode,jdbcType=VARCHAR},
+            </if>
+            <if test="grade != null">
+                grade = #{grade,jdbcType=VARCHAR},
+            </if>
+            <if test="major != null">
+                major = #{major,jdbcType=VARCHAR},
+            </if>
+            <if test="studentCount != null">
+                student_count = #{studentCount,jdbcType=INTEGER},
+            </if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <update id="updateByPrimaryKey" parameterType="com.school.entity.ClassInfo">
+        UPDATE class_info
+        SET class_name = #{className,jdbcType=VARCHAR},
+            class_code = #{classCode,jdbcType=VARCHAR},
+            grade = #{grade,jdbcType=VARCHAR},
+            major = #{major,jdbcType=VARCHAR},
+            student_count = #{studentCount,jdbcType=INTEGER},
+            update_time = NOW()
+        WHERE id = #{id,jdbcType=INTEGER}
+    </update>
+
+</mapper>
