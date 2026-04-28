@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.school.mapper.LeaveApplicationMapper">
+
+    <resultMap id="BaseResultMap" type="com.school.entity.LeaveApplication">
+        <id column="id" jdbcType="INTEGER" property="id"/>
+        <result column="leave_no" jdbcType="VARCHAR" property="leaveNo"/>
+        <result column="student_id" jdbcType="INTEGER" property="studentId"/>
+        <result column="type_id" jdbcType="INTEGER" property="typeId"/>
+        <result column="title" jdbcType="VARCHAR" property="title"/>
+        <result column="reason" jdbcType="LONGVARCHAR" property="reason"/>
+        <result column="start_date" jdbcType="DATE" property="startDate"/>
+        <result column="start_time" jdbcType="VARCHAR" property="startTime"/>
+        <result column="end_date" jdbcType="DATE" property="endDate"/>
+        <result column="end_time" jdbcType="VARCHAR" property="endTime"/>
+        <result column="total_days" jdbcType="DECIMAL" property="totalDays"/>
+        <result column="status" jdbcType="TINYINT" property="status"/>
+        <result column="teacher_id" jdbcType="INTEGER" property="teacherId"/>
+        <result column="teacher_remark" jdbcType="VARCHAR" property="teacherRemark"/>
+        <result column="approve_time" jdbcType="TIMESTAMP" property="approveTime"/>
+        <result column="attachment_url" jdbcType="VARCHAR" property="attachmentUrl"/>
+        <result column="create_time" jdbcType="TIMESTAMP" property="createTime"/>
+        <result column="update_time" jdbcType="TIMESTAMP" property="updateTime"/>
+    </resultMap>
+
+    <resultMap id="DetailResultMap" type="com.school.entity.LeaveApplication" extends="BaseResultMap">
+        <result column="student_name" jdbcType="VARCHAR" property="studentName"/>
+        <result column="student_username" jdbcType="VARCHAR" property="studentUsername"/>
+        <result column="student_phone" jdbcType="VARCHAR" property="studentPhone"/>
+        <result column="class_id" jdbcType="INTEGER" property="classId"/>
+        <result column="class_name" jdbcType="VARCHAR" property="className"/>
+        <result column="type_name" jdbcType="VARCHAR" property="typeName"/>
+        <result column="teacher_name" jdbcType="VARCHAR" property="teacherName"/>
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        id, leave_no, student_id, type_id, title, reason, start_date, start_time, end_date, end_time,
+        total_days, status, teacher_id, teacher_remark, approve_time, attachment_url, create_time, update_time
+    </sql>
+
+    <select id="selectByPrimaryKey" parameterType="java.lang.Integer" resultMap="DetailResultMap">
+        SELECT la.*, su.real_name AS student_name, su.username AS student_username, 
+               su.phone AS student_phone, su.class_id, ci.class_name, lt.type_name,
+               tu.real_name AS teacher_name
+        FROM leave_application la
+        LEFT JOIN `user` su ON la.student_id = su.id
+        LEFT JOIN class_info ci ON su.class_id = ci.id
+        LEFT JOIN leave_type lt ON la.type_id = lt.id
+        LEFT JOIN `user` tu ON la.teacher_id = tu.id
+        WHERE la.id = #{id,jdbcType=INTEGER}
+    </select>
+
+    <select id="selectAll" resultMap="DetailResultMap">
+        SELECT la.*, su.real_name AS student_name, su.username AS student_username, 
+               su.phone AS student_phone, su.class_id, ci.class_name, lt.type_name,
+               tu.real_name AS teacher_name
+        FROM leave_application la
+        LEFT JOIN `user` su ON la.student_id = su.id
+        LEFT JOIN class_info ci ON su.class_id = ci.id
+        LEFT JOIN leave_type lt ON la.type_id = lt.id
+        LEFT JOIN `user` tu ON la.teacher_id = tu.id
+        ORDER BY la.create_time DESC
+    </select>
+
+    <select id="selectByStudentId" parameterType="java.lang.Integer" resultMap="DetailResultMap">
+        SELECT la.*, su.real_name AS student_name, su.username AS student_username, 
+               su.phone AS student_phone, su.class_id, ci.class_name, lt.type_name,
+               tu.real_name AS teacher_name
+        FROM leave_application la
+        LEFT JOIN `user` su ON la.student_id = su.id
+        LEFT JOIN class_info ci ON su.class_id = ci.id
+        LEFT JOIN leave_type lt ON la.type_id = lt.id
+        LEFT JOIN `user` tu ON la.teacher_id = tu.id
+        WHERE la.student_id = #{studentId,jdbcType=INTEGER}
+        ORDER BY la.create_time DESC
+    </select>
+
+    <select id="selectByTeacherId" parameterType="java.lang.Integer" resultMap="DetailResultMap">
+        SELECT la.*, su.real_name AS student_name, su.username AS student_username, 
+               su.phone AS student_phone, su.class_id, ci.class_name, lt.type_name,
+               tu.real_name AS teacher_name
+        FROM leave_application la
+        LEFT JOIN `user` su ON la.student_id = su.id
+        LEFT JOIN class_info ci ON su.class_id = ci.id
+        LEFT JOIN leave_type lt ON la.type_id = lt.id
+        LEFT JOIN `user` tu ON la.teacher_id = tu.id
+        WHERE la.teacher_id = #{teacherId,jdbcType=INTEGER}
+        ORDER BY la.create_time DESC
+    </select>
+
+    <select id="selectByStatus" parameterType="java.lang.Integer" resultMap="DetailResultMap">
+        SELECT la.*, su.real_name AS student_name, su.username AS student_username, 
+               su.phone AS student_phone, su.class_id, ci.class_name, lt.type_name,
+               tu.real_name AS teacher_name
+        FROM leave_application la
+        LEFT JOIN `user` su ON la.student_id = su.id
+        LEFT JOIN class_info ci ON su.class_id = ci.id
+        LEFT JOIN leave_type lt ON la.type_id = lt.id
+        LEFT JOIN `user` tu ON la.teacher_id = tu.id
+        WHERE la.status = #{status,jdbcType=TINYINT}
+        ORDER BY la.create_time DESC
+    </select>
+
+    <select id="selectByCondition" parameterType="com.school.entity.LeaveApplication" resultMap="DetailResultMap">
+        SELECT la.*, su.real_name AS student_name, su.username AS student_username, 
+               su.phone AS student_phone, su.class_id, ci.class_name, lt.type_name,
+               tu.real_name AS teacher_name
+        FROM leave_application la
+        LEFT JOIN `user` su ON la.student_id = su.id
+        LEFT JOIN class_info ci ON su.class_id = ci.id
+        LEFT JOIN leave_type lt ON la.type_id = lt.id
+        LEFT JOIN `user` tu ON la.teacher_id = tu.id
+        <where>
+            <if test="studentId != null">
+                AND la.student_id = #{studentId}
+            </if>
+            <if test="studentName != null and studentName != ''">
+                AND su.real_name LIKE CONCAT('%', #{studentName}, '%')
+            </if>
+            <if test="typeId != null">
+                AND la.type_id = #{typeId}
+            </if>
+            <if test="status != null">
+                AND la.status = #{status}
+            </if>
+            <if test="classId != null">
+                AND su.class_id = #{classId}
+            </if>
+            <if test="teacherId != null">
+                AND la.teacher_id = #{teacherId}
+            </if>
+        </where>
+        ORDER BY la.create_time DESC
+    </select>
+
+    <select id="selectPendingByClassId" parameterType="java.lang.Integer" resultMap="DetailResultMap">
+        SELECT la.*, su.real_name AS student_name, su.username AS student_username, 
+               su.phone AS student_phone, su.class_id, ci.class_name, lt.type_name,
+               tu.real_name AS teacher_name
+        FROM leave_application la
+        LEFT JOIN `user` su ON la.student_id = su.id
+        LEFT JOIN class_info ci ON su.class_id = ci.id
+        LEFT JOIN leave_type lt ON la.type_id = lt.id
+        LEFT JOIN `user` tu ON la.teacher_id = tu.id
+        WHERE su.class_id = #{classId,jdbcType=INTEGER} AND la.status = 0
+        ORDER BY la.create_time DESC
+    </select>
+
+    <select id="countByStudentId" parameterType="java.lang.Integer" resultType="int">
+        SELECT COUNT(*) FROM leave_application WHERE student_id = #{studentId,jdbcType=INTEGER}
+    </select>
+
+    <select id="countByStudentIdAndStatus" resultType="int">
+        SELECT COUNT(*) FROM leave_application 
+        WHERE student_id = #{studentId,jdbcType=INTEGER} AND status = #{status,jdbcType=TINYINT}
+    </select>
+
+    <select id="countByTeacherId" parameterType="java.lang.Integer" resultType="int">
+        SELECT COUNT(*) FROM leave_application WHERE teacher_id = #{teacherId,jdbcType=INTEGER}
+    </select>
+
+    <select id="countByTeacherIdAndStatus" resultType="int">
+        SELECT COUNT(*) FROM leave_application 
+        WHERE teacher_id = #{teacherId,jdbcType=INTEGER} AND status = #{status,jdbcType=TINYINT}
+    </select>
+
+    <select id="countByStatus" parameterType="java.lang.Integer" resultType="int">
+        SELECT COUNT(*) FROM leave_application WHERE status = #{status,jdbcType=TINYINT}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM leave_application
+    </select>
+
+    <update id="approve">
+        UPDATE leave_application 
+        SET status = #{status,jdbcType=TINYINT}, 
+            teacher_id = #{teacherId,jdbcType=INTEGER},
+            teacher_remark = #{teacherRemark,jdbcType=VARCHAR},
+            approve_time = NOW(),
+            update_time = NOW()
+        WHERE id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <select id="selectByLeaveNo" parameterType="java.lang.String" resultMap="DetailResultMap">
+        SELECT la.*, su.real_name AS student_name, su.username AS student_username, 
+               su.phone AS student_phone, su.class_id, ci.class_name, lt.type_name,
+               tu.real_name AS teacher_name
+        FROM leave_application la
+        LEFT JOIN `user` su ON la.student_id = su.id
+        LEFT JOIN class_info ci ON su.class_id = ci.id
+        LEFT JOIN leave_type lt ON la.type_id = lt.id
+        LEFT JOIN `user` tu ON la.teacher_id = tu.id
+        WHERE la.leave_no = #{leaveNo,jdbcType=VARCHAR}
+    </select>
+
+    <select id="countByType" resultType="java.util.Map">
+        SELECT lt.type_name AS name, COUNT(la.id) AS value
+        FROM leave_application la
+        LEFT JOIN leave_type lt ON la.type_id = lt.id
+        GROUP BY la.type_id
+    </select>
+
+    <select id="countByStatus" resultType="java.util.Map">
+        SELECT 
+            CASE status 
+                WHEN 0 THEN '待审核'
+                WHEN 1 THEN '已通过'
+                WHEN 2 THEN '已驳回'
+            END AS name,
+            COUNT(*) AS value
+        FROM leave_application
+        GROUP BY status
+    </select>
+
+    <select id="countByMonth" parameterType="java.lang.Integer" resultType="java.util.Map">
+        SELECT 
+            DATE_FORMAT(create_time, '%m月') AS name,
+            COUNT(*) AS value
+        FROM leave_application
+        WHERE YEAR(create_time) = #{year,jdbcType=INTEGER}
+        GROUP BY MONTH(create_time)
+        ORDER BY MONTH(create_time)
+    </select>
+
+    <select id="countByClass" resultType="java.util.Map">
+        SELECT ci.class_name AS name, COUNT(la.id) AS value
+        FROM leave_application la
+        LEFT JOIN `user` u ON la.student_id = u.id
+        LEFT JOIN class_info ci ON u.class_id = ci.id
+        WHERE ci.class_name IS NOT NULL
+        GROUP BY u.class_id
+    </select>
+
+    <select id="selectByDateRange" resultMap="DetailResultMap">
+        SELECT la.*, su.real_name AS student_name, su.username AS student_username, 
+               su.phone AS student_phone, su.class_id, ci.class_name, lt.type_name,
+               tu.real_name AS teacher_name
+        FROM leave_application la
+        LEFT JOIN `user` su ON la.student_id = su.id
+        LEFT JOIN class_info ci ON su.class_id = ci.id
+        LEFT JOIN leave_type lt ON la.type_id = lt.id
+        LEFT JOIN `user` tu ON la.teacher_id = tu.id
+        WHERE la.start_date >= #{startDate,jdbcType=DATE} 
+          AND la.end_date <= #{endDate,jdbcType=DATE}
+        ORDER BY la.create_time DESC
+    </select>
+
+    <select id="selectByClassId" parameterType="java.lang.Integer" resultMap="DetailResultMap">
+        SELECT la.*, su.real_name AS student_name, su.username AS student_username, 
+               su.phone AS student_phone, su.class_id, ci.class_name, lt.type_name,
+               tu.real_name AS teacher_name
+        FROM leave_application la
+        LEFT JOIN `user` su ON la.student_id = su.id
+        LEFT JOIN class_info ci ON su.class_id = ci.id
+        LEFT JOIN leave_type lt ON la.type_id = lt.id
+        LEFT JOIN `user` tu ON la.teacher_id = tu.id
+        WHERE su.class_id = #{classId,jdbcType=INTEGER}
+        ORDER BY la.create_time DESC
+    </select>
+
+    <delete id="deleteByPrimaryKey" parameterType="java.lang.Integer">
+        DELETE FROM leave_application WHERE id = #{id,jdbcType=INTEGER}
+    </delete>
+
+    <insert id="insert" parameterType="com.school.entity.LeaveApplication" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO leave_application 
+        (leave_no, student_id, type_id, title, reason, start_date, start_time, 
+         end_date, end_time, total_days, status, attachment_url)
+        VALUES 
+        (#{leaveNo,jdbcType=VARCHAR}, #{studentId,jdbcType=INTEGER}, #{typeId,jdbcType=INTEGER},
+        #{title,jdbcType=VARCHAR}, #{reason,jdbcType=LONGVARCHAR}, #{startDate,jdbcType=DATE},
+        #{startTime,jdbcType=VARCHAR}, #{endDate,jdbcType=DATE}, #{endTime,jdbcType=VARCHAR},
+        #{totalDays,jdbcType=DECIMAL}, #{status,jdbcType=TINYINT}, #{attachmentUrl,jdbcType=VARCHAR})
+    </insert>
+
+    <insert id="insertSelective" parameterType="com.school.entity.LeaveApplication" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO leave_application
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="leaveNo != null">
+                leave_no,
+            </if>
+            <if test="studentId != null">
+                student_id,
+            </if>
+            <if test="typeId != null">
+                type_id,
+            </if>
+            <if test="title != null">
+                title,
+            </if>
+            <if test="reason != null">
+                reason,
+            </if>
+            <if test="startDate != null">
+                start_date,
+            </if>
+            <if test="startTime != null">
+                start_time,
+            </if>
+            <if test="endDate != null">
+                end_date,
+            </if>
+            <if test="endTime != null">
+                end_time,
+            </if>
+            <if test="totalDays != null">
+                total_days,
+            </if>
+            <if test="status != null">
+                status,
+            </if>
+            <if test="attachmentUrl != null">
+                attachment_url,
+            </if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="leaveNo != null">
+                #{leaveNo,jdbcType=VARCHAR},
+            </if>
+            <if test="studentId != null">
+                #{studentId,jdbcType=INTEGER},
+            </if>
+            <if test="typeId != null">
+                #{typeId,jdbcType=INTEGER},
+            </if>
+            <if test="title != null">
+                #{title,jdbcType=VARCHAR},
+            </if>
+            <if test="reason != null">
+                #{reason,jdbcType=LONGVARCHAR},
+            </if>
+            <if test="startDate != null">
+                #{startDate,jdbcType=DATE},
+            </if>
+            <if test="startTime != null">
+                #{startTime,jdbcType=VARCHAR},
+            </if>
+            <if test="endDate != null">
+                #{endDate,jdbcType=DATE},
+            </if>
+            <if test="endTime != null">
+                #{endTime,jdbcType=VARCHAR},
+            </if>
+            <if test="totalDays != null">
+                #{totalDays,jdbcType=DECIMAL},
+            </if>
+            <if test="status != null">
+                #{status,jdbcType=TINYINT},
+            </if>
+            <if test="attachmentUrl != null">
+                #{attachmentUrl,jdbcType=VARCHAR},
+            </if>
+        </trim>
+    </insert>
+
+    <update id="updateByPrimaryKeySelective" parameterType="com.school.entity.LeaveApplication">
+        UPDATE leave_application
+        <set>
+            <if test="leaveNo != null">
+                leave_no = #{leaveNo,jdbcType=VARCHAR},
+            </if>
+            <if test="studentId != null">
+                student_id = #{studentId,jdbcType=INTEGER},
+            </if>
+            <if test="typeId != null">
+                type_id = #{typeId,jdbcType=INTEGER},
+            </if>
+            <if test="title != null">
+                title = #{title,jdbcType=VARCHAR},
+            </if>
+            <if test="reason != null">
+                reason = #{reason,jdbcType=LONGVARCHAR},
+            </if>
+            <if test="startDate != null">
+                start_date = #{startDate,jdbcType=DATE},
+            </if>
+            <if test="startTime != null">
+                start_time = #{startTime,jdbcType=VARCHAR},
+            </if>
+            <if test="endDate != null">
+                end_date = #{endDate,jdbcType=DATE},
+            </if>
+            <if test="endTime != null">
+                end_time = #{endTime,jdbcType=VARCHAR},
+            </if>
+            <if test="totalDays != null">
+                total_days = #{totalDays,jdbcType=DECIMAL},
+            </if>
+            <if test="status != null">
+                status = #{status,jdbcType=TINYINT},
+            </if>
+            <if test="teacherId != null">
+                teacher_id = #{teacherId,jdbcType=INTEGER},
+            </if>
+            <if test="teacherRemark != null">
+                teacher_remark = #{teacherRemark,jdbcType=VARCHAR},
+            </if>
+            <if test="approveTime != null">
+                approve_time = #{approveTime,jdbcType=TIMESTAMP},
+            </if>
+            <if test="attachmentUrl != null">
+                attachment_url = #{attachmentUrl,jdbcType=VARCHAR},
+            </if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id,jdbcType=INTEGER}
+    </update>
+
+    <update id="updateByPrimaryKey" parameterType="com.school.entity.LeaveApplication">
+        UPDATE leave_application
+        SET leave_no = #{leaveNo,jdbcType=VARCHAR},
+            student_id = #{studentId,jdbcType=INTEGER},
+            type_id = #{typeId,jdbcType=INTEGER},
+            title = #{title,jdbcType=VARCHAR},
+            reason = #{reason,jdbcType=LONGVARCHAR},
+            start_date = #{startDate,jdbcType=DATE},
+            start_time = #{startTime,jdbcType=VARCHAR},
+            end_date = #{endDate,jdbcType=DATE},
+            end_time = #{endTime,jdbcType=VARCHAR},
+            total_days = #{totalDays,jdbcType=DECIMAL},
+            status = #{status,jdbcType=TINYINT},
+            teacher_id = #{teacherId,jdbcType=INTEGER},
+            teacher_remark = #{teacherRemark,jdbcType=VARCHAR},
+            approve_time = #{approveTime,jdbcType=TIMESTAMP},
+            attachment_url = #{attachmentUrl,jdbcType=VARCHAR},
+            update_time = NOW()
+        WHERE id = #{id,jdbcType=INTEGER}
+    </update>
+
+</mapper>
