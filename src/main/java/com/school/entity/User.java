@@ -27,6 +27,8 @@ public class User implements Serializable {
     private String grade;
     private String major;
 
+    private String keyword;
+
     public User() {
     }
 
@@ -179,6 +181,14 @@ public class User implements Serializable {
 
     public void setMajor(String major) {
         this.major = major;
+    }
+
+    public String getKeyword() {
+        return keyword;
+    }
+
+    public void setKeyword(String keyword) {
+        this.keyword = keyword;
     }
 
     public String getGenderText() {

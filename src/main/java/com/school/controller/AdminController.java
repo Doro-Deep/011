@@ -35,8 +35,7 @@ public class AdminController {
             condition.setClassId(classId);
         }
         if (keyword != null && !keyword.trim().isEmpty()) {
-            condition.setUsername(keyword);
-            condition.setRealName(keyword);
+            condition.setKeyword(keyword.trim());
         }
         
         List<User> users = userService.getUsersByCondition(condition);
@@ -171,8 +170,8 @@ public class AdminController {
             return Result.error("用户不存在");
         }
         
-        if ("admin".equals(user.getUsername())) {
-            return Result.error("管理员账号不能删除");
+        if ("admin".equals(user.getRoleCode())) {
+            return Result.error("管理员角色不能删除");
         }
         
         boolean success = userService.deleteUser(id);
@@ -192,10 +191,11 @@ public class AdminController {
             return Result.error("用户不存在");
         }
         
-        boolean success = userService.updatePassword(id, "123456");
+        String defaultPassword = "123456";
+        boolean success = userService.updatePassword(id, defaultPassword);
         
         if (success) {
-            return Result.success("密码已重置为：123456");
+            return Result.success("密码重置成功");
         } else {
             return Result.error("密码重置失败");
         }

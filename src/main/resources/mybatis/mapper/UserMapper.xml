@@ -88,10 +88,13 @@
         LEFT JOIN `role` r ON u.role_id = r.id
         LEFT JOIN `class_info` ci ON u.class_id = ci.id
         <where>
-            <if test="username != null and username != ''">
+            <if test="keyword != null and keyword != ''">
+                AND (u.username LIKE CONCAT('%', #{keyword}, '%') OR u.real_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="username != null and username != '' and keyword == null">
                 AND u.username LIKE CONCAT('%', #{username}, '%')
             </if>
-            <if test="realName != null and realName != ''">
+            <if test="realName != null and realName != '' and keyword == null">
                 AND u.real_name LIKE CONCAT('%', #{realName}, '%')
             </if>
             <if test="roleId != null">
